@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生产前原料克重计算器</title>
+  <meta name="theme-color" content="#1267d6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="原料计算">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #18212f;
+      --muted: #667085;
+      --line: #d9dee7;
+      --primary: #1267d6;
+      --primary-dark: #0c4fa8;
+      --soft: #eaf2ff;
+      --danger: #b42318;
+      --ok: #067647;
+      --warn: #b54708;
+      --shadow: 0 10px 30px rgba(24, 33, 47, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 0 max(40px, env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 6px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .date-pill {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mobile-hint {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #175cd3;
+    }
+
+    .mobile-hint strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .progress-step {
+      padding: 10px;
+      border-radius: 8px;
+      background: #e9edf4;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .progress-step.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice {
+      width: 100%;
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .choice strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .choice span {
+      color: var(--muted);
+    }
+
+    .choice.active {
+      border-color: var(--primary);
+      background: var(--soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 10px 12px;
+      min-height: 42px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid rgba(18, 103, 214, 0.18);
+      border-color: var(--primary);
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #fff7ed;
+      color: var(--warn);
+      border: 1px solid #fed7aa;
+    }
+
+    .notice.ok {
+      background: #ecfdf3;
+      color: var(--ok);
+      border-color: #abefc6;
+    }
+
+    .recipe-bar {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) minmax(190px, 1fr) auto auto auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .ingredient-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .ingredient-table th,
+    .ingredient-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+    }
+
+    .ingredient-table th {
+      background: #f2f4f7;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ingredient-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .ingredient-table input {
+      max-width: 160px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .summary-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      min-height: 40px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn.danger {
+      border-color: #fecdca;
+      color: var(--danger);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .error {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100vw - 20px, 680px);
+        padding-top: 16px;
+      }
+
+      .mobile-hint {
+        display: block;
+      }
+
+      header,
+      .section-head,
+      .result-title {
+        display: block;
+      }
+
+      .date-pill {
+        margin-top: 12px;
+      }
+
+      .progress {
+        grid-template-columns: 1fr;
+      }
+
+      .option-grid,
+      .form-grid,
+      .summary-grid,
+      .recipe-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .ingredient-table {
+        display: block;
+        overflow-x: auto;
+      }
+
+      .choice,
+      .btn,
+      input,
+      select {
+        min-height: 46px;
+      }
+
+      .action-group {
+        width: 100%;
+      }
+
+      .action-group .btn,
+      .action-group input {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>生产前原料克重计算器</h1>
+        <p class="subtitle">选择产品、输入产量和配方百分比，生成生产备料单。</p>
+      </div>
+      <div class="date-pill" id="todayLabel"></div>
+    </header>
+
+    <div class="mobile-hint" id="mobileHint">
+      <strong>手机桌面使用</strong>
+      手机浏览器打开后，可在浏览器菜单里选择“添加到主屏幕”。首次打开后会缓存核心文件，方便离线使用。
+    </div>
+
+    <nav class="progress" aria-label="步骤">
+      <div class="progress-step active" data-progress="1">1 生产类型</div>
+      <div class="progress-step" data-progress="2">2 细分类/体系</div>
+      <div class="progress-step" data-progress="3">3 产量信息</div>
+      <div class="progress-step" data-progress="4">4 配方百分比</div>
+      <div class="progress-step" data-progress="5">5 生产备料单</div>
+    </nav>
+
+    <div class="notice hidden" id="appMessage"></div>
+
+    <section class="panel active" data-step="1">
+      <div class="section-head">
+        <div>
+          <h2>选择生产类型</h2>
+          <p class="subtitle">先选择本次要生产的产品大类。</p>
+        </div>
+      </div>
+      <div class="option-grid">
+        <button class="choice" type="button" data-product="candle">
+          <strong>香薰蜡烛</strong>
+          <span>容量直接按 g 输入，默认损耗率 2%。</span>
+        </button>
+        <button class="choice" type="button" data-product="liquid">
+          <strong>香薰液</strong>
+          <span>容量按 ml 输入，1ml = 0.845g，默认损耗率 4%。</span>
+        </button>
+      </div>
+      <div class="actions">
+        <span class="small">请选择一个生产类型。</span>
+        <button class="btn primary" type="button" data-next>下一步</button>
+      </div>
+    </section>
+
+    <section class="panel" data-step="2">
+      <div class="section-head">
+        <div>
+          <h2>选择细分类和体系</h2>
+          <p class="subtitle" id="step2Help">香薰蜡烛不需要额外选择，香薰液需要选择细分类和体系。</p>
+        </div>
+      </div>
+
+      <div id="candleSkip" class="notice ok hidden">已选择香薰蜡烛，本步骤无需额外设置。</div>
+
+      <div id="liquidOptions">
+        <h3>香薰液细分类</h3>
+        <div class="option-grid">
+          <button class="choice" type="button" data-liquid-type="reed">
+            <strong>藤条香薰</strong>
+            <span>灌装生产默认损耗率 4%。</span>
+          </button>
+          <button class="choice" type="button" data-liquid-type="oil">
+            <strong>香薰精油 / 扩香机精油</strong>
+            <span>灌装生产默认损耗率 4%。</span>
+          </button>
+        </div>
+
+        <h3 style="margin-top:22px;">体系</h3>
+        <div class="option-grid">
+          <button class="choice" type="button" data-system="isoparaffin">
+            <strong>异构体系</strong>
+            <span>异构十二、异构十六、MMB、IPM、三乙酸乙酯、香精、肉豆蔻。</span>
+          </button>
+          <button class="choice" type="button" data-system="dpg">
+            <strong>DPM/DPG 体系</strong>
+            <span>DPM、DPG、MMB、IPM、无水乙醇、三乙酸乙酯、香精、异构十二。</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" data-prev>上一步</button>
+        <button class="btn primary" type="button" data-next>下一步</button>
+      </div>
+    </section>
+
+    <section class="panel" data-step="3">
+      <div class="section-head">
+        <div>
+          <h2>输入产量信息</h2>
+          <p class="subtitle">蜡烛容量单位为 g；香薰液容量单位为 ml，并自动按 0.845g/ml 换算。</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="capacityInput">容器容量 <span id="capacityUnitLabel">(g)</span></label>
+          <input id="capacityInput" type="number" min="0" step="0.1" placeholder="例如 200">
+        </div>
+        <div>
+          <label for="quantityInput">生产数量</label>
+          <input id="quantityInput" type="number" min="0" step="1" placeholder="例如 100">
+        </div>
+        <div>
+          <label for="lossInput">损耗率 (%)</label>
+          <input id="lossInput" type="number" min="0" step="0.1">
+        </div>
+      </div>
+
+      <div class="notice" id="productionPreview">输入容量和数量后，会在这里显示理论灌装总量。</div>
+
+      <div class="actions">
+        <button class="btn" type="button" data-prev>上一步</button>
+        <button class="btn primary" type="button" data-next>下一步</button>
+      </div>
+    </section>
+
+    <section class="panel" data-step="4">
+      <div class="section-head">
+        <div>
+          <h2>填写配方百分比</h2>
+          <p class="subtitle">用到的原料填写百分比，不用的留空或填 0。合计必须为 100%。</p>
+        </div>
+      </div>
+
+      <div class="recipe-bar">
+        <div>
+          <label for="recipeSelect">常用配方</label>
+          <select id="recipeSelect">
+            <option value="">选择常用配方</option>
+          </select>
+        </div>
+        <div>
+          <label for="recipeNameInput">配方名称</label>
+          <input id="recipeNameInput" type="text" placeholder="例如 蜡烛A款">
+        </div>
+        <button class="btn" type="button" id="applyRecipeBtn">套用</button>
+        <button class="btn" type="button" id="saveRecipeBtn">保存当前配方</button>
+        <button class="btn danger" type="button" id="deleteRecipeBtn">删除配方</button>
+        <div>
+          <button class="btn" type="button" id="exportRecipeBtn">导出</button>
+          <button class="btn" type="button" id="importRecipeBtn">导入</button>
+          <input class="hidden" id="recipeFileInput" type="file" accept="application/json,.json">
+        </div>
+      </div>
+
+      <table class="ingredient-table">
+        <thead>
+          <tr>
+            <th>原料</th>
+            <th>百分比 (%)</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody id="ingredientBody"></tbody>
+      </table>
+
+      <div class="notice" id="percentageNotice">百分比合计必须为 100%。</div>
+
+      <div class="actions">
+        <button class="btn" type="button" data-prev>上一步</button>
+        <button class="btn primary" type="button" id="calculateBtn">生成生产备料单</button>
+      </div>
+    </section>
+
+    <section class="panel" data-step="5">
+      <div id="resultContent"></div>
+      <div class="actions">
+        <button class="btn" type="button" data-prev>返回修改</button>
+        <div class="action-group">
+          <input id="resultRecipeNameInput" type="text" placeholder="配方名称">
+          <button class="btn" type="button" id="saveRecipeFromResultBtn">保存为常用配方</button>
+          <button class="btn primary" type="button" id="copyResultBtn">复制结果</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./calculator-core.js"></script>
+  <script>
+    const core = window.MaterialCalculator;
+    const STORAGE_KEY = 'production-material-recipes-v1';
+    const state = {
+      step: 1,
+      selection: {
+        productType: '',
+        liquidType: '',
+        system: '',
+      },
+      capacity: '',
+      quantity: '',
+      lossRate: '',
+      lossRateAuto: true,
+      percentages: {},
+      lastResult: null,
+    };
+
+    const elements = {
+      todayLabel: document.getElementById('todayLabel'),
+      candleSkip: document.getElementById('candleSkip'),
+      liquidOptions: document.getElementById('liquidOptions'),
+      capacityUnitLabel: document.getElementById('capacityUnitLabel'),
+      capacityInput: document.getElementById('capacityInput'),
+      quantityInput: document.getElementById('quantityInput'),
+      lossInput: document.getElementById('lossInput'),
+      productionPreview: document.getElementById('productionPreview'),
+      ingredientBody: document.getElementById('ingredientBody'),
+      percentageNotice: document.getElementById('percentageNotice'),
+      recipeSelect: document.getElementById('recipeSelect'),
+      recipeNameInput: document.getElementById('recipeNameInput'),
+      resultRecipeNameInput: document.getElementById('resultRecipeNameInput'),
+      resultContent: document.getElementById('resultContent'),
+      recipeFileInput: document.getElementById('recipeFileInput'),
+      appMessage: document.getElementById('appMessage'),
+    };
+
+    function formatOne(value) {
+      return Number(value || 0).toFixed(1);
+    }
+
+    function todayText() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getRecipes() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function notify(message, type = 'ok') {
+      elements.appMessage.className = type === 'error' ? 'notice' : 'notice ok';
+      elements.appMessage.textContent = message;
+      elements.appMessage.classList.remove('hidden');
+      window.clearTimeout(notify.timer);
+      notify.timer = window.setTimeout(() => {
+        elements.appMessage.classList.add('hidden');
+      }, 3200);
+    }
+
+    function setRecipes(recipes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes, null, 2));
+    }
+
+    function showStep(step) {
+      state.step = step;
+      document.querySelectorAll('[data-step]').forEach((panel) => {
+        panel.classList.toggle('active', Number(panel.dataset.step) === step);
+      });
+      document.querySelectorAll('[data-progress]').forEach((item) => {
+        item.classList.toggle('active', Number(item.dataset.progress) === step);
+      });
+      if (step === 2) renderStep2();
+      if (step === 3) renderStep3();
+      if (step === 4) renderPercentages();
+    }
+
+    function setDefaultLossRate() {
+      if (!state.selection.productType) return;
+      state.lossRate = String(core.getDefaultLossRate(state.selection));
+      state.lossRateAuto = true;
+      elements.lossInput.value = state.lossRate;
+    }
+
+    function markChoices() {
+      document.querySelectorAll('[data-product]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.product === state.selection.productType);
+      });
+      document.querySelectorAll('[data-liquid-type]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.liquidType === state.selection.liquidType);
+      });
+      document.querySelectorAll('[data-system]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.system === state.selection.system);
+      });
+    }
+
+    function renderStep2() {
+      const isLiquid = state.selection.productType === 'liquid';
+      elements.candleSkip.classList.toggle('hidden', isLiquid);
+      elements.liquidOptions.classList.toggle('hidden', !isLiquid);
+      markChoices();
+    }
+
+    function renderStep3() {
+      elements.capacityUnitLabel.textContent = state.selection.productType === 'liquid' ? '(ml)' : '(g)';
+      elements.capacityInput.value = state.capacity;
+      elements.quantityInput.value = state.quantity;
+      if (state.lossRate === '') setDefaultLossRate();
+      elements.lossInput.value = state.lossRate;
+      updateProductionPreview();
+    }
+
+    function updateProductionPreview() {
+      const capacity = Number(state.capacity);
+      const quantity = Number(state.quantity);
+      if (!capacity || !quantity) {
+        elements.productionPreview.className = 'notice';
+        elements.productionPreview.textContent = '输入容量和数量后，会在这里显示理论灌装总量。';
+        return;
+      }
+      const total = state.selection.productType === 'liquid'
+        ? core.ceilToOneDecimal(capacity * quantity * core.DENSITY_GRAMS_PER_ML)
+        : core.ceilToOneDecimal(capacity * quantity);
+      const unit = state.selection.productType === 'liquid' ? 'ml' : 'g';
+      const densityText = state.selection.productType === 'liquid' ? '，按 1ml = 0.845g 换算' : '';
+      elements.productionPreview.className = 'notice ok';
+      elements.productionPreview.textContent = `容量 ${capacity}${unit} × 数量 ${quantity}${densityText}，理论灌装总量为 ${formatOne(total)}g。`;
+    }
+
+    function renderRecipes() {
+      const recipes = core.filterRecipesForSelection(getRecipes(), state.selection);
+      elements.recipeSelect.innerHTML = '<option value="">选择常用配方</option>';
+      recipes.forEach((recipe) => {
+        const option = document.createElement('option');
+        option.value = recipe.id;
+        option.textContent = recipe.name;
+        elements.recipeSelect.appendChild(option);
+      });
+    }
+
+    function renderPercentages() {
+      const ingredients = core.getIngredients(state.selection);
+      elements.ingredientBody.innerHTML = '';
+      ingredients.forEach((name) => {
+        const row = document.createElement('tr');
+        const isFragrance = name === core.FRAGRANCE_NAME;
+        row.innerHTML = `
+          <td>${name}</td>
+          <td><input type="number" min="0" step="0.1" data-percent="${name}" value="${state.percentages[name] || ''}" placeholder="0"></td>
+          <td>${isFragrance ? '<span class="tag">不计损耗</span>' : '按损耗率加量'}</td>
+        `;
+        elements.ingredientBody.appendChild(row);
+      });
+      document.querySelectorAll('[data-percent]').forEach((input) => {
+        input.addEventListener('input', () => {
+          state.percentages[input.dataset.percent] = input.value;
+          updatePercentageNotice();
+        });
+      });
+      renderRecipes();
+      updatePercentageNotice();
+    }
+
+    function updatePercentageNotice() {
+      const validation = core.validatePercentages(state.percentages, core.getIngredients(state.selection));
+      if (validation.valid) {
+        elements.percentageNotice.className = 'notice ok';
+        elements.percentageNotice.textContent = '百分比合计 100%，可以生成生产备料单。';
+      } else {
+        const direction = validation.difference > 0 ? `还差 ${formatOne(validation.difference)}%` : `超出 ${formatOne(Math.abs(validation.difference))}%`;
+        elements.percentageNotice.className = 'notice';
+        elements.percentageNotice.textContent = `当前合计 ${formatOne(validation.total)}%，${direction}。`;
+      }
+    }
+
+    function validateStep(step) {
+      if (step === 1 && !state.selection.productType) {
+        notify('请先选择生产类型。', 'error');
+        return false;
+      }
+      if (step === 2 && state.selection.productType === 'liquid') {
+        if (!state.selection.liquidType) {
+          notify('请选择藤条香薰或香薰精油。', 'error');
+          return false;
+        }
+        if (!state.selection.system) {
+          notify('请选择异构体系或 DPM/DPG 体系。', 'error');
+          return false;
+        }
+      }
+      if (step === 3) {
+        if (!Number(state.capacity) || Number(state.capacity) <= 0) {
+          notify('请输入大于 0 的容器容量。', 'error');
+          return false;
+        }
+        if (!Number(state.quantity) || Number(state.quantity) <= 0) {
+          notify('请输入大于 0 的生产数量。', 'error');
+          return false;
+        }
+        if (state.lossRate === '' || Number(state.lossRate) < 0) {
+          notify('损耗率不能小于 0。', 'error');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function collectInput() {
+      return {
+        selection: Object.assign({}, state.selection),
+        capacity: state.capacity,
+        quantity: state.quantity,
+        lossRate: state.lossRate,
+        percentages: Object.assign({}, state.percentages),
+      };
+    }
+
+    function renderResult(result) {
+      const detailRows = result.rows.map((row) => `
+        <tr>
+          <td>${row.name}</td>
+          <td>${formatOne(row.percent)}%</td>
+          <td>${formatOne(row.theoreticalGrams)}g</td>
+          <td>${row.lossApplied ? '是' : '否'}</td>
+          <td><strong>${formatOne(row.finalGrams)}g</strong></td>
+        </tr>
+      `).join('');
+
+      const typeLine = [
+        result.labels.productType,
+        result.labels.liquidType,
+        result.labels.system,
+      ].filter(Boolean).join(' / ');
+
+      elements.resultContent.innerHTML = `
+        <div class="result-title">
+          <div>
+            <h2>生产备料单</h2>
+            <p class="subtitle">${typeLine}</p>
+          </div>
+          <span class="tag">${result.date}</span>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item"><span>容器容量</span><strong>${result.capacity}${result.unit}</strong></div>
+          <div class="summary-item"><span>生产数量</span><strong>${result.quantity}</strong></div>
+          <div class="summary-item"><span>理论灌装总量</span><strong>${formatOne(result.theoreticalTotal)}g</strong></div>
+          <div class="summary-item"><span>损耗率</span><strong>${formatOne(result.lossRate)}%</strong></div>
+          <div class="summary-item"><span>含损耗备料总量</span><strong>${formatOne(result.materialTotal)}g</strong></div>
+          <div class="summary-item"><span>换算说明</span><strong>${result.density ? '1ml=0.845g' : '按 g 直接计算'}</strong></div>
+        </div>
+        <table class="ingredient-table">
+          <thead>
+            <tr>
+              <th>原料</th>
+              <th>百分比</th>
+              <th>理论克重</th>
+              <th>是否计损耗</th>
+              <th>最终备料克重</th>
+            </tr>
+          </thead>
+          <tbody>${detailRows}</tbody>
+        </table>
+        <p class="small" style="margin-top:12px;">香精不计算损耗；其他原料按当前损耗率加量。所有克重向上进位保留 1 位小数。</p>
+      `;
+    }
+
+    function calculateAndShowResult() {
+      try {
+        const result = core.calculateBatch(collectInput());
+        state.lastResult = result;
+        renderResult(result);
+        showStep(5);
+      } catch (error) {
+        notify(error.message, 'error');
+      }
+    }
+
+    function saveCurrentRecipe() {
+      const validation = core.validatePercentages(state.percentages, core.getIngredients(state.selection));
+      if (!validation.valid) {
+        notify('百分比合计必须为 100% 后才能保存配方。', 'error');
+        return;
+      }
+
+      const name = (elements.recipeNameInput.value || elements.resultRecipeNameInput.value || '').trim();
+      if (!name) {
+        notify('请先填写配方名称。', 'error');
+        return;
+      }
+
+      const recipes = getRecipes();
+      const scope = core.getRecipeScope(state.selection);
+      const existingIndex = recipes.findIndex((recipe) => recipe.name === name && JSON.stringify(recipe.scope) === JSON.stringify(scope));
+      const recipe = {
+        id: existingIndex >= 0 ? recipes[existingIndex].id : `recipe-${Date.now()}`,
+        name,
+        scope,
+        percentages: Object.assign({}, state.percentages),
+        updatedAt: new Date().toISOString(),
+      };
+
+      if (existingIndex >= 0) {
+        recipes[existingIndex] = recipe;
+      } else {
+        recipes.push(recipe);
+      }
+      setRecipes(recipes);
+      renderRecipes();
+      elements.recipeNameInput.value = name;
+      elements.resultRecipeNameInput.value = name;
+      notify(existingIndex >= 0 ? '同名配方已覆盖保存。' : '常用配方已保存。');
+    }
+
+    function applySelectedRecipe() {
+      const id = elements.recipeSelect.value;
+      if (!id) {
+        notify('请选择要套用的常用配方。', 'error');
+        return;
+      }
+      const recipe = getRecipes().find((item) => item.id === id);
+      if (!recipe) return;
+      state.percentages = Object.assign({}, recipe.percentages);
+      elements.recipeNameInput.value = recipe.name;
+      elements.resultRecipeNameInput.value = recipe.name;
+      renderPercentages();
+      notify('已套用常用配方。');
+    }
+
+    function deleteSelectedRecipe() {
+      const id = elements.recipeSelect.value;
+      if (!id) {
+        notify('请选择要删除的常用配方。', 'error');
+        return;
+      }
+      const recipe = getRecipes().find((item) => item.id === id);
+      if (!recipe) return;
+      setRecipes(getRecipes().filter((item) => item.id !== id));
+      renderRecipes();
+      notify(`已删除配方“${recipe.name}”。`);
+    }
+
+    function exportRecipes() {
+      const data = JSON.stringify({ recipes: getRecipes() }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `生产原料常用配方-${todayText()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importRecipes(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.recipes;
+          if (!Array.isArray(incoming)) throw new Error('文件中没有配方列表');
+          const current = getRecipes();
+          const merged = current.slice();
+          incoming.forEach((recipe) => {
+            if (!recipe.name || !recipe.scope || !recipe.percentages) return;
+            const cleanRecipe = Object.assign({}, recipe, {
+              id: recipe.id || `recipe-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+              updatedAt: recipe.updatedAt || new Date().toISOString(),
+            });
+            const sameIndex = merged.findIndex((item) => item.name === cleanRecipe.name && JSON.stringify(item.scope) === JSON.stringify(cleanRecipe.scope));
+            if (sameIndex >= 0) {
+              merged[sameIndex] = cleanRecipe;
+            } else {
+              merged.push(cleanRecipe);
+            }
+          });
+          setRecipes(merged);
+          renderRecipes();
+          notify('配方导入完成。');
+        } catch (error) {
+          notify(`导入失败：${error.message}`, 'error');
+        } finally {
+          elements.recipeFileInput.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function buildResultText(result) {
+      const typeLine = [
+        result.labels.productType,
+        result.labels.liquidType,
+        result.labels.system,
+      ].filter(Boolean).join(' / ');
+      const lines = [
+        '生产备料单',
+        `日期：${result.date}`,
+        `产品：${typeLine}`,
+        `容器容量：${result.capacity}${result.unit}`,
+        `生产数量：${result.quantity}`,
+        `理论灌装总量：${formatOne(result.theoreticalTotal)}g`,
+        `损耗率：${formatOne(result.lossRate)}%`,
+        `含损耗备料总量：${formatOne(result.materialTotal)}g`,
+        '',
+        '原料明细：',
+      ];
+      result.rows.forEach((row) => {
+        const lossText = row.lossApplied ? '计损耗' : '不计损耗';
+        lines.push(`${row.name}：${formatOne(row.percent)}%，${formatOne(row.finalGrams)}g（${lossText}）`);
+      });
+      return lines.join('\n');
+    }
+
+    async function copyResult() {
+      if (!state.lastResult) return;
+      const text = buildResultText(state.lastResult);
+      try {
+        await navigator.clipboard.writeText(text);
+        notify('生产备料单已复制。');
+      } catch (error) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        notify('生产备料单已复制。');
+      }
+    }
+
+    function resetPercentagesForSelection() {
+      const allowed = new Set(core.getIngredients(state.selection));
+      state.percentages = Object.fromEntries(Object.entries(state.percentages).filter(([name]) => allowed.has(name)));
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-product]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.selection.productType = button.dataset.product;
+          state.selection.liquidType = '';
+          state.selection.system = '';
+          resetPercentagesForSelection();
+          setDefaultLossRate();
+          markChoices();
+        });
+      });
+
+      document.querySelectorAll('[data-liquid-type]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.selection.liquidType = button.dataset.liquidType;
+          setDefaultLossRate();
+          markChoices();
+        });
+      });
+
+      document.querySelectorAll('[data-system]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.selection.system = button.dataset.system;
+          resetPercentagesForSelection();
+          markChoices();
+        });
+      });
+
+      document.querySelectorAll('[data-next]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (validateStep(state.step)) showStep(Math.min(5, state.step + 1));
+        });
+      });
+
+      document.querySelectorAll('[data-prev]').forEach((button) => {
+        button.addEventListener('click', () => showStep(Math.max(1, state.step - 1)));
+      });
+
+      elements.capacityInput.addEventListener('input', () => {
+        state.capacity = elements.capacityInput.value;
+        updateProductionPreview();
+      });
+      elements.quantityInput.addEventListener('input', () => {
+        state.quantity = elements.quantityInput.value;
+        updateProductionPreview();
+      });
+      elements.lossInput.addEventListener('input', () => {
+        state.lossRate = elements.lossInput.value;
+        state.lossRateAuto = false;
+      });
+
+      document.getElementById('calculateBtn').addEventListener('click', calculateAndShowResult);
+      document.getElementById('saveRecipeBtn').addEventListener('click', saveCurrentRecipe);
+      document.getElementById('saveRecipeFromResultBtn').addEventListener('click', saveCurrentRecipe);
+      document.getElementById('applyRecipeBtn').addEventListener('click', applySelectedRecipe);
+      document.getElementById('deleteRecipeBtn').addEventListener('click', deleteSelectedRecipe);
+      document.getElementById('exportRecipeBtn').addEventListener('click', exportRecipes);
+      document.getElementById('importRecipeBtn').addEventListener('click', () => elements.recipeFileInput.click());
+      elements.recipeFileInput.addEventListener('change', () => {
+        const file = elements.recipeFileInput.files[0];
+        if (file) importRecipes(file);
+      });
+      document.getElementById('copyResultBtn').addEventListener('click', copyResult);
+    }
+
+    function init() {
+      elements.todayLabel.textContent = `今天：${todayText()}`;
+      bindEvents();
+      showStep(1);
+    }
+
+    init();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {
+          notify('当前打开方式不支持离线缓存；通过网址访问后可以添加到手机桌面。', 'error');
+        });
+      });
+    }
+  </script>
+</body>
+</html>

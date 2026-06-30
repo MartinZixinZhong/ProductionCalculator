@@ -1,0 +1,25 @@
+{
+  "name": "生产前原料克重计算器",
+  "short_name": "原料计算",
+  "description": "生产前按产品类型、容量、数量、配方百分比和损耗率计算每种原料备料克重。",
+  "start_url": "./production-material-calculator.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1267d6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
