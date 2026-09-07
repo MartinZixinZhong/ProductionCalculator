@@ -21,6 +21,7 @@
   const SYSTEM_LABELS = {
     isoparaffin: '异构体系',
     dpg: 'DPM/DPG 体系',
+    acm: 'ACM体系',
   };
 
   const INGREDIENTS = {
@@ -43,7 +44,8 @@
       'IPM',
       '三乙酸乙酯',
       FRAGRANCE_NAME,
-      '肉豆蔻',
+      'BHT',
+      '分析纯乙醇',
     ],
     dpg: [
       'DPM',
@@ -54,6 +56,18 @@
       '三乙酸乙酯',
       FRAGRANCE_NAME,
       '异构十二',
+      'BHT',
+      '分析纯乙醇',
+    ],
+    acm: [
+      '异构十二',
+      '异构十六',
+      'MMB',
+      'IPM',
+      '三乙酸乙酯',
+      FRAGRANCE_NAME,
+      'BHT',
+      '分析纯乙醇',
     ],
   };
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'production-material-calculator-v1';
+const CACHE_NAME = 'production-material-calculator-v2';
 const APP_SHELL = [
   './',
   './production-material-calculator.html',
